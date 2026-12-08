@@ -168,6 +168,15 @@ function getPrintPackage(event){
   };
 }
 
+// Contrats avec forfait ajusté au nombre réel d'impressions : opt-in explicite.
+function getPrintOverageTerms(event){
+  if(event?.preparation?.printOverage !== true) return null;
+  const booths = getBooths(event);
+  const pack = getPrintPackage(event);
+  if(booths.length !== 1 || pack.custom || pack.count !== 100) return null;
+  return {base:booths[0].prices[100],step:50,block:100};
+}
+
 function getFramePricing(event){
   const source = String(event.frameSource || "NONE").toUpperCase();
   const preparation =
@@ -390,6 +399,7 @@ async function generateContractPdf(event){
   const client = clientInfo(event);
   const booths = getBooths(event);
   const printPackage = getPrintPackage(event);
+  const printOverageTerms = getPrintOverageTerms(event);
   const options = getOptions(event);
   const framePricing = getFramePricing(event);
 
@@ -704,6 +714,17 @@ async function generateContractPdf(event){
   }
 
 
+  if(printOverageTerms){
+    const {base,step,block}=printOverageTerms;
+    ensureSpace(160);
+    drawText("Option : forfait évolutif selon le nombre réel d'impressions.",{fontUsed:bold});
+    drawText(`Le forfait de base comprend ${block} impressions pour ${money(base)}. Au-delà, chaque tranche supplémentaire de ${block} impressions entamée entraîne une majoration de ${money(step)}.`);
+    for(let i=1;i<=3;i++){
+      bullet(`De ${i*block+1} à ${(i+1)*block} impressions : ${money(base+i*step)} (supplément de ${money(i*step)}).`);
+    }
+    drawText(`Au-delà de 400 impressions, le même tarif de ${money(step)} par tranche de ${block} impressions entamée s'applique. Les tarifs indiqués concernent la borne uniquement, hors autres options et frais. Les suppléments seront facturés après la prestation en fonction du nombre réel d'impressions.`);
+  }
+
   section(4,"Conditions de location");
 
   drawText(
@@ -794,7 +815,8 @@ async function generateContractPdf(event){
     summaryRows.push({label:"Tarif animation (inclus dans le total)",value:priceProvided&&Number.isFinite(price)&&price>=0?money(price):"Non renseigné"});
   }
 
-  summaryRows.push({label:"Montant total de la prestation",value:money(event.totalPrice),bold:true});
+  if(printOverageTerms)summaryRows.push({label:"Impressions supplémentaires",value:"+50 € par tranche de 100 impressions entamée au-delà de 100"});
+  summaryRows.push({label:printOverageTerms?"Montant total initial (hors dépassement d'impressions)":"Montant total de la prestation",value:money(event.totalPrice),bold:true});
   drawSummaryTable(summaryRows);
 
   drawText(
@@ -817,7 +839,9 @@ async function generateContractPdf(event){
   );
 
   drawText(
-    "Le règlement total de la prestation est exigible au plus tard lors de la livraison et de l'installation du matériel, sauf conditions particulières prévues au devis."
+    printOverageTerms
+      ? "Le règlement du montant initial est exigible au plus tard lors de la livraison et de l'installation du matériel, sauf conditions particulières prévues au devis. Les éventuels suppléments d'impression seront facturés après la prestation."
+      : "Le règlement total de la prestation est exigible au plus tard lors de la livraison et de l'installation du matériel, sauf conditions particulières prévues au devis."
   );
 
   drawText(
@@ -1227,6 +1251,7 @@ async function generateContractPdf(event){
 
 module.exports = {
   generateContractPdf,
+  getPrintOverageTerms,
   BOOTHS,
   PRINT_NAMES
 };

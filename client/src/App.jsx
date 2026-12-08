@@ -1409,6 +1409,28 @@ Johan — Location Photobooth 28`;
         </button>)}
       </div></div>)}
 
+      <div data-lp28-tab="material" className="card" style={{marginTop:16,marginBottom:16}}>
+        <h3 style={{marginTop:0}}>🖨️ Forfait évolutif – impressions supplémentaires</h3>
+        {(()=>{
+          const booths=form.materials.filter(name=>["Borne Photobooth Miroir Lola","Borne Photobooth Nina","Borne Photobooth Gabin"].includes(name));
+          const eligible=booths.length===1 && form.materials.includes("Forfait 100 impressions") && !(Number(form.customPrintCount||0)>0);
+          const checked=form.preparation?.printOverage===true;
+          const signed=form.contractStatus==="SIGNED";
+          const base=booths[0]==="Borne Photobooth Miroir Lola"?250:200;
+          return <>
+            <label style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+              <input type="checkbox" style={{width:"auto",marginTop:3}} checked={checked} disabled={signed||(!eligible&&!checked)} onChange={e=>setForm(f=>({...f,preparation:{...(f.preparation||{}),printOverage:e.target.checked}}))}/>
+              <span><strong>Ajouter au contrat la facturation par tranche de 100 impressions entamée (+50 €)</strong></span>
+            </label>
+            {signed?<p className="muted">Contrat signé : annulez d’abord sa signature pour modifier cette option.</p>:!eligible?<p className="muted">Sélectionnez une seule borne et le forfait 100 impressions pour activer cette option.</p>:null}
+            {checked&&eligible&&<div style={{marginTop:10}}>
+              <p>Tarif de la borne : {base} € jusqu’à 100 impressions. De 101 à 200 : {base+50} € ; de 201 à 300 : {base+100} € ; de 301 à 400 : {base+150} €.</p>
+              <p className="muted">Puis +50 € par tranche de 100 impressions entamée. Hors autres options et frais. Le supplément sera facturé après la prestation selon le nombre réel d’impressions : aucun changement du montant enregistré à ce stade.</p>
+            </div>}
+          </>;
+        })()}
+      </div>
+
       <div className="card" style={{marginTop:16,marginBottom:16}}>
         <div className="eyebrow">➕ BESOIN PARTICULIER</div>
         <div className="form-grid">

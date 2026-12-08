@@ -3070,6 +3070,10 @@ function contractHash(event) {
       )
   };
 
+  // Ne pas modifier l'empreinte des contrats antérieurs non concernés.
+  const printOverageTerms = contractService.getPrintOverageTerms(event);
+  if(printOverageTerms) contractData.printOverage = printOverageTerms;
+
   return crypto
     .createHash("sha256")
     .update(JSON.stringify(contractData))
@@ -3450,6 +3454,10 @@ app.post("/api/events", adminOnly, async (req, res) => {
     return res.status(400).json({ ok: false, message: "Le nom et la date sont obligatoires." });
   }
 
+  if(b.preparation?.printOverage === true && !contractService.getPrintOverageTerms(b)){
+    return res.status(400).json({ok:false,message:"Le forfait évolutif nécessite une seule borne et le forfait 100 impressions."});
+  }
+
   let clientId = null;
   const organizerName = String(b.organizerName || "").trim();
 
@@ -3678,7 +3686,13 @@ app.put("/api/events/:id", adminOnly, async (req, res) => {
 
   const materials = await ensureSelectedMaterials(prisma, selected);
 
-  const currentEventForPrinter = await prisma.event.findUnique({ where:{id:req.params.id} });
+  const currentEventForPrinter = await prisma.event.findUnique({ where:{id:req.params.id},include:{materials:{include:{material:true}}} });
+  if(b.preparation?.printOverage === true && !contractService.getPrintOverageTerms(b)){
+    return res.status(400).json({ok:false,message:"Le forfait évolutif nécessite une seule borne et le forfait 100 impressions."});
+  }
+  if(currentEventForPrinter?.contractStatus === "SIGNED" && JSON.stringify(contractService.getPrintOverageTerms(currentEventForPrinter)) !== JSON.stringify(contractService.getPrintOverageTerms(b))){
+    return res.status(409).json({ok:false,message:"Annulez la signature du contrat avant de modifier le forfait évolutif."});
+  }
   const printCount = plannedPrints(selected);
   const printerChoice = b.printerId === "NONE" ? {printer:null,warning:null} : await choosePrinterForEvent({
     date:b.date,time:b.time,pickupDate:b.pickupDate,pickupTime:b.pickupTime,
@@ -4353,7 +4367,11 @@ app.get("/api/availability", anyModuleViewOnly(["planning","materialPlanning"]),
 });
 
 app.put("/api/events/:id/preparation", adminOnly, async (req, res) => {
-  const preparation = req.body?.preparation || {};
+  const preparation = {...(req.body?.preparation || {})};
+  const existing = await prisma.event.findUnique({where:{id:req.params.id},select:{preparation:true}});
+  // L'option contractuelle se modifie uniquement depuis le formulaire complet.
+  if(existing?.preparation?.printOverage === true) preparation.printOverage = true;
+  else delete preparation.printOverage;
   const event = await prisma.event.update({
     where: { id: req.params.id },
     data: { preparation }
