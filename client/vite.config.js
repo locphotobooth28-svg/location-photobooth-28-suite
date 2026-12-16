@@ -14,6 +14,7 @@ VitePWA({
   workbox: {
     navigateFallback: "index.html",
     navigateFallbackDenylist: [
+      /^\/portraits-ia(?:\/|\?|$)/,
       /^\/api\//,
       /^\/auth\//,
       /^\/defis-photo\.html$/
