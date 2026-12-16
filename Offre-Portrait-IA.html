@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Portrait IA • Location Photobooth 28</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:970px;background:#fff9ef;color:#212c2a;font:16px/1.5 system-ui;padding:clamp(16px,4vw,36px)}header{color:#855627;font-size:12px;font-weight:bold;letter-spacing:2px}h1,h2{font:normal clamp(27px,4vw,43px) Georgia;margin:12px 0}h2{font-size:26px}section{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}figure{margin:0;flex:1 0 max(130px,18%);scroll-snap-align:start}img{width:100%;aspect-ratio:2/3;display:block;border-radius:12px;background:#ece4d6;object-fit:cover}figcaption{text-align:center;font-size:14px;padding-top:5px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px}table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #ded5c7}td:last-child,th:last-child{text-align:right}tr.hi{background:#ffdf9a;font-weight:bold}aside{background:#153831;color:white;border-radius:18px;padding:20px}input,a{display:block;font:inherit;width:100%;border:0;border-radius:9px;padding:10px;margin:9px 0}output{color:#ffdc94;font-size:29px;font-weight:bold}a{background:#ffdc94;color:#14352c;font-weight:bold;text-align:center;text-decoration:none}small{display:block}p{margin:10px 0 16px}
+</style>
+<header>LOCATION PHOTOBOOTH 28 · NOUVEAUTÉ</header>
+<h1>Portrait IA · À vous de jouer les stars !</h1>
+<p>Un regard de détective, une pose de star sur le tapis rouge ou un air de pirate ? Vos invités vont vouloir retourner à la borne pour comparer leurs transformations et rire ensemble de leurs meilleures poses.</p>
+<section aria-label="Cinq exemples de transformations"></section>
+<p>Choisissez jusqu’à <b>15 styles</b> parmi plus de 200 modèles pour votre événement. Le prix dépend du nombre de transformations générées pendant la prestation.</p>
+<h2>Un forfait évolutif à partir de 40 €</h2>
+<main><div><table><thead><tr><th>Transformations IA</th><th>Prix de l’option</th></tr></thead><tbody></tbody></table>
+<p>Au-delà de 800, ajoutez <b>0,40 € par génération supplémentaire</b> aux 320 € du forfait.</p></div>
+<aside><label for="n">Nombre de transformations envisagées</label><input id="n" type="number" min="1" step="1" value="100" inputmode="numeric">
+<small>Estimation de l’option seule</small><output for="n" aria-live="polite"></output>
+<p>Chaque tranche de 100 commencée coûte 40 € jusqu’à 800 transformations. Par exemple, 100 transformations coûtent 40 € et 101 coûtent 80 €.</p>
+<b>Envie d’ajouter cette option ?</b><p>Contactez Johan pour l’activer sur votre portail organisateur.</p>
+<a target="_blank" rel="noopener" href="mailto:info@locationphotobooth28.fr?subject=Option%20Portrait%20IA&amp;body=Bonjour%20Johan%2C%0AJe%20souhaite%20ajouter%20l%27option%20Portrait%20IA%20pour%20mon%20%C3%A9v%C3%A9nement%20du%20">Contacter Johan par e-mail</a><small>info@locationphotobooth28.fr</small></aside></main>
+<script>
+const styles=[['movies_tv/classic_hollywood','Hollywood'],['movies_tv/wild_west','Far West'],['art_styles/caricature_color/pop_art_caricature','Caricature pop'],['fantasy_adventure/pirate_adventure','Pirates'],['movies_tv/film_noir_detective','Détective']];
+for(const [path,name] of styles)document.querySelector('section').insertAdjacentHTML('beforeend','<figure><img alt="'+name+'" src="https://lumasoft-bz.dslrbooth.com/booth_apps/assets/ai_portraits/'+path+'.jpg?width=480"><figcaption>'+name+'</figcaption></figure>');
+function cents(n){return n<=800?4000*Math.ceil(n/100):32000+(n-800)*40}
+const tbody=document.querySelector('tbody'),input=document.querySelector('input');
+for(let i=1;i<=8;i++)tbody.insertAdjacentHTML('beforeend','<tr><td>'+(100*i-99)+' à '+100*i+'</td><td>'+40*i+' €</td></tr>');
+input.oninput=()=>{const n=input.valueAsNumber,ok=Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(cents(n));document.querySelector('output').textContent=ok?(cents(n)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'Saisissez un entier positif';Array.from(tbody.rows).forEach((r,i)=>r.classList.toggle('hi',ok&&Math.ceil(n/100)===i+1))};input.oninput()
+</script></html>
