@@ -238,7 +238,7 @@ function getFramePricing(event){
 
 function getPortraitIATerms(event){
   if(event?.preparation?.portraitIAContract !== true) return null;
-  return {block:100, price:40, limit:800, extra:0.40, included:true};
+  return {block:100, price:40, limit:800, extra:0.40, included:true, termsVersion:2};
 }
 
 function getOptions(event){
@@ -733,14 +733,17 @@ async function generateContractPdf(event){
   const portraitIA = getPortraitIATerms(event);
   if(portraitIA){
     const {block,price,limit,extra}=portraitIA;
-    ensureSpace(285);
-    drawText("Option Portrait IA - tarifs par événement",{fontUsed:bold});
-    drawText(`Le montant initial inclut ${money(price)} pour un maximum de ${block} générations IA. Ce forfait reste dû même sans utilisation. Chaque tranche supplémentaire de ${block} générations entamée coûte ${money(price)} jusqu'à ${limit} générations.`);
+    ensureSpace(410);
+    drawText("Portrait IA - Forfait évolutif par événement",{fontUsed:bold});
+    drawText(`Le montant initial inclut ${money(price)} pour les ${block} premières générations IA. Chaque tranche supplémentaire de ${block} générations entamée coûte ${money(price)} jusqu'à ${limit} générations.`);
+    drawText("Aucun seuil ne permet de bloquer ou de suspendre l'option. Les générations peuvent se poursuivre au-delà de chaque tranche, sans plafond de facturation.",{fontUsed:bold});
     drawText("Tarif total de l'option et supplément restant à payer",{fontUsed:bold});
     for(let i=1;i<=limit/block;i++){
       bullet(`De ${i===1?0:(i-1)*block+1} à ${i*block} générations : ${money(i*price)} (${i===1?"inclus": "supplément de "+money((i-1)*price)}).`);
     }
     drawText(`Au-delà de ${limit} générations, ajouter ${money(extra)} par génération à ${money(limit/block*price)}. Seules les générations IA sont comptées, indépendamment des impressions. Le supplément est facturé après la prestation selon le nombre réel de générations.`);
+    drawText("Connexion Internet requise",{fontUsed:bold});
+    drawText("Le service Portrait IA nécessite une connexion Internet stable. Nous privilégions le Wi-Fi du lieu de réception. Le réseau mobile peut également être utilisé si la couverture est suffisante. Une connexion insuffisante ou interrompue peut ralentir ou empêcher la création des portraits. En cas de dysfonctionnement, nous vous prions de nous excuser pour la gêne occasionnée.");
   }
 
   section(4,"Conditions de location");
@@ -834,7 +837,7 @@ async function generateContractPdf(event){
   }
 
   if(printOverageTerms)summaryRows.push({label:"Impressions supplémentaires",value:"+50 € par tranche de 100 impressions entamée au-delà de 100"});
-  if(portraitIA)summaryRows.push({label:"Portrait IA (inclus dans le total initial)",value:money(portraitIA.price)+" jusqu'à "+portraitIA.block+" générations"});
+  if(portraitIA)summaryRows.push({label:"Portrait IA - forfait évolutif (inclus)",value:money(portraitIA.price)+" jusqu'à "+portraitIA.block+" générations"});
   summaryRows.push({label:portraitIA?"Montant initial hors suppléments":printOverageTerms?"Montant total initial (hors dépassement d'impressions)":"Montant total de la prestation",value:money(event.totalPrice),bold:true});
   drawSummaryTable(summaryRows);
 

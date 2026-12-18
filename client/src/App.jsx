@@ -1415,9 +1415,9 @@ Johan — Location Photobooth 28`;
           <input type="checkbox" style={{width:"auto"}} disabled={form.contractStatus==="SIGNED"}
             checked={form.preparation?.portraitIAContract===true}
             onChange={e=>{const checked=e.target.checked;setForm(f=>({...f,preparation:{...f.preparation,portraitIAContract:checked}}))}}/>
-          <strong>Ajouter l’option Portrait IA et sa grille tarifaire au contrat</strong>
+          <strong>Ajouter le forfait évolutif Portrait IA et sa grille tarifaire au contrat</strong>
         </label>
-        {form.preparation?.portraitIAContract===true && <p>Inclure une seule fois les 40 € des 100 premières générations dans le total saisi. Le montant ne change pas automatiquement. Puis +40 € par tranche de 100 entamée jusqu’à 800, puis 0,40 € par génération.</p>}
+        {form.preparation?.portraitIAContract===true && <p>Inclure une seule fois les 40 € des 100 premières générations dans le total saisi. Le montant ne change pas automatiquement. Puis +40 € par tranche de 100 entamée jusqu’à 800, puis 0,40 € par génération. Aucun blocage ni suspension à un seuil donné. Connexion Internet requise, de préférence via le Wi-Fi du lieu ou via le réseau mobile.</p>}
         <p className="muted">L’accès au catalogue se règle séparément dans le portail organisateur.</p>
       </div>
       <div data-lp28-tab="material" className="card" style={{marginTop:16,marginBottom:16}}>
