@@ -1410,6 +1410,17 @@ Johan — Location Photobooth 28`;
       </div></div>)}
 
       <div data-lp28-tab="material" className="card" style={{marginTop:16,marginBottom:16}}>
+        <h3>Portrait IA</h3>
+        <label style={{display:"flex",gap:10}}>
+          <input type="checkbox" style={{width:"auto"}} disabled={form.contractStatus==="SIGNED"}
+            checked={form.preparation?.portraitIAContract===true}
+            onChange={e=>{const checked=e.target.checked;setForm(f=>({...f,preparation:{...f.preparation,portraitIAContract:checked}}))}}/>
+          <strong>Ajouter l’option Portrait IA et sa grille tarifaire au contrat</strong>
+        </label>
+        {form.preparation?.portraitIAContract===true && <p>Inclure une seule fois les 40 € des 100 premières générations dans le total saisi. Le montant ne change pas automatiquement. Puis +40 € par tranche de 100 entamée jusqu’à 800, puis 0,40 € par génération.</p>}
+        <p className="muted">L’accès au catalogue se règle séparément dans le portail organisateur.</p>
+      </div>
+      <div data-lp28-tab="material" className="card" style={{marginTop:16,marginBottom:16}}>
         <h3 style={{marginTop:0}}>🖨️ Forfait évolutif – impressions supplémentaires</h3>
         {(()=>{
           const booths=form.materials.filter(name=>["Borne Photobooth Miroir Lola","Borne Photobooth Nina","Borne Photobooth Gabin"].includes(name));

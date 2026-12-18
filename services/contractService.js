@@ -236,6 +236,11 @@ function getFramePricing(event){
   };
 }
 
+function getPortraitIATerms(event){
+  if(event?.preparation?.portraitIAContract !== true) return null;
+  return {block:100, price:40, limit:800, extra:0.40, included:true};
+}
+
 function getOptions(event){
   const names = getMaterialNames(event);
 
@@ -725,6 +730,19 @@ async function generateContractPdf(event){
     drawText(`Au-delà de 400 impressions, le même tarif de ${money(step)} par tranche de ${block} impressions entamée s'applique. Les tarifs indiqués concernent la borne uniquement, hors autres options et frais. Les suppléments seront facturés après la prestation en fonction du nombre réel d'impressions.`);
   }
 
+  const portraitIA = getPortraitIATerms(event);
+  if(portraitIA){
+    const {block,price,limit,extra}=portraitIA;
+    ensureSpace(285);
+    drawText("Option Portrait IA - tarifs par événement",{fontUsed:bold});
+    drawText(`Le montant initial inclut ${money(price)} pour un maximum de ${block} générations IA. Ce forfait reste dû même sans utilisation. Chaque tranche supplémentaire de ${block} générations entamée coûte ${money(price)} jusqu'à ${limit} générations.`);
+    drawText("Tarif total de l'option et supplément restant à payer",{fontUsed:bold});
+    for(let i=1;i<=limit/block;i++){
+      bullet(`De ${i===1?0:(i-1)*block+1} à ${i*block} générations : ${money(i*price)} (${i===1?"inclus": "supplément de "+money((i-1)*price)}).`);
+    }
+    drawText(`Au-delà de ${limit} générations, ajouter ${money(extra)} par génération à ${money(limit/block*price)}. Seules les générations IA sont comptées, indépendamment des impressions. Le supplément est facturé après la prestation selon le nombre réel de générations.`);
+  }
+
   section(4,"Conditions de location");
 
   drawText(
@@ -816,7 +834,8 @@ async function generateContractPdf(event){
   }
 
   if(printOverageTerms)summaryRows.push({label:"Impressions supplémentaires",value:"+50 € par tranche de 100 impressions entamée au-delà de 100"});
-  summaryRows.push({label:printOverageTerms?"Montant total initial (hors dépassement d'impressions)":"Montant total de la prestation",value:money(event.totalPrice),bold:true});
+  if(portraitIA)summaryRows.push({label:"Portrait IA (inclus dans le total initial)",value:money(portraitIA.price)+" jusqu'à "+portraitIA.block+" générations"});
+  summaryRows.push({label:portraitIA?"Montant initial hors suppléments":printOverageTerms?"Montant total initial (hors dépassement d'impressions)":"Montant total de la prestation",value:money(event.totalPrice),bold:true});
   drawSummaryTable(summaryRows);
 
   drawText(
@@ -839,7 +858,9 @@ async function generateContractPdf(event){
   );
 
   drawText(
-    printOverageTerms
+    portraitIA
+      ? "Le montant initial est exigible au plus tard à la livraison et à l'installation, sauf conditions particulières du devis. Les éventuels suppléments liés aux générations IA"+(printOverageTerms?" et aux impressions":"")+" seront facturés après la prestation."
+      : printOverageTerms
       ? "Le règlement du montant initial est exigible au plus tard lors de la livraison et de l'installation du matériel, sauf conditions particulières prévues au devis. Les éventuels suppléments d'impression seront facturés après la prestation."
       : "Le règlement total de la prestation est exigible au plus tard lors de la livraison et de l'installation du matériel, sauf conditions particulières prévues au devis."
   );
@@ -1252,6 +1273,7 @@ async function generateContractPdf(event){
 module.exports = {
   generateContractPdf,
   getPrintOverageTerms,
+  getPortraitIATerms,
   BOOTHS,
   PRINT_NAMES
 };

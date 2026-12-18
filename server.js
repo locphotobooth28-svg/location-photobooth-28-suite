@@ -3073,6 +3073,8 @@ function contractHash(event) {
   // Ne pas modifier l'empreinte des contrats antérieurs non concernés.
   const printOverageTerms = contractService.getPrintOverageTerms(event);
   if(printOverageTerms) contractData.printOverage = printOverageTerms;
+  const portraitIA = contractService.getPortraitIATerms(event);
+  if(portraitIA) contractData.portraitIA = portraitIA;
 
   return crypto
     .createHash("sha256")
@@ -3689,6 +3691,9 @@ app.put("/api/events/:id", adminOnly, async (req, res) => {
   const currentEventForPrinter = await prisma.event.findUnique({ where:{id:req.params.id},include:{materials:{include:{material:true}}} });
   if(b.preparation?.printOverage === true && !contractService.getPrintOverageTerms(b)){
     return res.status(400).json({ok:false,message:"Le forfait évolutif nécessite une seule borne et le forfait 100 impressions."});
+  }
+  if(currentEventForPrinter?.contractStatus === "SIGNED" && Boolean(contractService.getPortraitIATerms(currentEventForPrinter)) !== Boolean(contractService.getPortraitIATerms(b))){
+    return res.status(409).json({ok:false,message:"Annulez la signature avant de modifier l'option Portrait IA."});
   }
   if(currentEventForPrinter?.contractStatus === "SIGNED" && JSON.stringify(contractService.getPrintOverageTerms(currentEventForPrinter)) !== JSON.stringify(contractService.getPrintOverageTerms(b))){
     return res.status(409).json({ok:false,message:"Annulez la signature du contrat avant de modifier le forfait évolutif."});
@@ -4372,6 +4377,8 @@ app.put("/api/events/:id/preparation", adminOnly, async (req, res) => {
   // L'option contractuelle se modifie uniquement depuis le formulaire complet.
   if(existing?.preparation?.printOverage === true) preparation.printOverage = true;
   else delete preparation.printOverage;
+  if(existing?.preparation?.portraitIAContract === true) preparation.portraitIAContract = true;
+  else delete preparation.portraitIAContract;
   const event = await prisma.event.update({
     where: { id: req.params.id },
     data: { preparation }
