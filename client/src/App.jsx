@@ -7290,6 +7290,7 @@ html[data-lp28-theme="dark"] .event-list-section-title.week-later{--week-text:#c
               previousWeekSection.id!==weekSection.id
             );
 
+            const portraitIAActive=event.preparation?.portraitIAContract===true;
             const isGifted=!!event.preparation?.gifted;
             const giftedStyle=isGifted?{
               background:"linear-gradient(135deg,rgba(88,28,135,.34),rgba(76,29,149,.24))",
@@ -7348,11 +7349,15 @@ html[data-lp28-theme="dark"] .event-list-section-title.week-later{--week-text:#c
                 </div>
               </div>
 
-              {eventExtraMaterials(event).length>0&&<div style={{display:"flex",gap:7,flexWrap:"wrap",margin:"0 0 12px"}}>
+              {(portraitIAActive||eventExtraMaterials(event).length>0)&&<div style={{display:"flex",gap:7,flexWrap:"wrap",margin:"0 0 12px"}}>
                 {eventExtraMaterials(event).slice(0,5).map((m,i)=><span key={`${m}-${i}`} style={{
                   display:"inline-flex",alignItems:"center",padding:"6px 10px",borderRadius:999,
                   border:"1px solid rgba(148,163,184,.22)",background:"rgba(30,41,59,.58)",fontSize:12,fontWeight:700
                 }}>{materialShortLabel(m)}</span>)}
+                {portraitIAActive&&<span title="Option incluse au contrat" style={{
+                  display:"inline-flex",alignItems:"center",padding:"6px 10px",borderRadius:999,
+                  border:"1px solid #34d399",background:"#064e3b",color:"#d1fae5",fontSize:12,fontWeight:800
+                }}>✨ Option Portrait IA activée</span>}
                 {eventExtraMaterials(event).length>5&&<span style={{
                   display:"inline-flex",alignItems:"center",padding:"6px 10px",borderRadius:999,
                   border:"1px solid rgba(148,163,184,.22)",background:"rgba(30,41,59,.58)",fontSize:12,fontWeight:800
