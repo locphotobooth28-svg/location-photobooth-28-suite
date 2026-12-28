@@ -18,7 +18,8 @@ const block=`              <div className="event-actions lp28-event-actions-comp
                   {(isAdmin||canEventAction("contract"))&&(event.contractStatus==="SIGNED" ? <button className="danger-btn" onClick={()=>cancelContractSignature(event)}>↩️ Annuler la signature</button> : <button onClick={async()=>{try{const r=await fetch(\`/api/events/\${event.id}/contract-signature-link\`,{method:"POST"});const d=await r.json().catch(()=>({}));if(!r.ok)return alert(d.message||"Impossible de préparer le contrat à signer.");try{await navigator.clipboard.writeText(d.signatureUrl);alert(\`✅ Lien de signature créé et copié !\\n\\n\${d.signatureUrl}\`)}catch{prompt("Copie ce lien et envoie-le au client :",d.signatureUrl)}}catch(err){console.error(err);alert("Erreur lors de la création du lien de signature.")}}}>✍️ Faire signer</button>)}
                 </div></details>}
 
-                {(canEventAction("google")||canEventAction("share"))&&<details className="lp28-action-menu"><summary>📂 Gestion</summary><div className="lp28-action-menu-panel">
+                {(isAdmin||canEventAction("google")||canEventAction("share"))&&<details className="lp28-action-menu"><summary>📂 Gestion</summary><div className="lp28-action-menu-panel">
+                  {isAdmin&&<LP28PortraitChoices.Menu event={event}/>}
                   {canEventAction("google")&&<button onClick={()=>syncGoogle(event)}>☁️ Sync Google</button>}
                   {canEventAction("share")&&<button onClick={()=>setShareEvent(event)}>📱 Partager</button>}
                 </div></details>}

@@ -41,7 +41,8 @@ module.exports=function mount({app,prisma,adminOnly,portalAccess,allowed}){
  app.post(url,guard((req,res)=>guest(req,res,true)));
  const admin='/api/admin/portrait-choices';
  app.get(admin,adminOnly,guard(async(req,res)=>{
-  const rows=await db.findMany({where:{key:{startsWith:prefix}}});
+  const eventId=req.query?.eventId;
+  const rows=await db.findMany({where:{key:typeof eventId==='string'?prefix+eventId:{startsWith:prefix}}});
   const events=await prisma.event.findMany({where:{id:{in:rows.map(r=>r.key.slice(prefix.length))}},select:{id:true,name:true,eventDate:true}});
   const map=new Map(events.map(e=>[prefix+e.id,e]));
   const list=rows.filter(r=>map.has(r.key)).map(r=>{
