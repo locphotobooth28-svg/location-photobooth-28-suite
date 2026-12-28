@@ -37,7 +37,7 @@ function lp28PortraitAllowed(access){
 app.get("/api/guest/:token/portraits-ia",async(req,res)=>{
  res.set({"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex"});
  try{
- const access=await portalAccessRaw(req.params.token);
+ const access=await portalAccess(req.params.token);
  if(!lp28PortraitAllowed(access))return res.status(403).send("Portrait IA indisponible.");
  return res.sendFile(path.join(__dirname,"portraits-lp28.html"),{cacheControl:false});
  }catch{return res.status(500).send("Catalogue indisponible.")}
@@ -49,6 +49,20 @@ app.get("/api/guest/:token/portraits-ia",async(req,res)=>{
  if(!app.includes('function LP28PortraitOffer(')){
  const offer=JSON.stringify(read('Offre-Portrait-IA.html'));
  app+='\nfunction LP28PortraitOffer(){return <details className="portal-section"><summary style={{cursor:"pointer",padding:14,fontWeight:700}}>✨ Découvrir Portrait IA · Dès 40 €</summary><iframe loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="Exemples et tarifs Portrait IA" style={{width:"100%",height:"78vh",border:0,borderRadius:16}} srcDoc={'+offer+'}/></details>}\n';
+ }
+ if(!app.includes('import LP28PortraitChoices from')){
+ const dashboard='{isAdmin&&(activeSavOps.length>0||latestInfoSav)';
+ const title='<h2>{safeText(event.name)||"Événement"}</h2>';
+ const idx=app.indexOf(title),after=app.indexOf('</button>',idx);
+ const point=app.indexOf('</div>',after)+6;
+ if(idx<0||after<0||point<6||point-idx>1500)throw Error('Fiche événement introuvable');
+ app=app.slice(0,point)+'\n{isAdmin&&<LP28PortraitChoices key={event.id} event={event}/>}\n'+app.slice(point);
+ app=once(app,dashboard,'{isAdmin&&view==="dashboard"&&<LP28PortraitChoices/>}\n'+dashboard);
+ app='import LP28PortraitChoices from "./PortraitChoices.jsx";\n'+app;
+ }
+ if(!server.includes('require("./portraitChoices.cjs")')){
+ const marker='app.get("/api/guest/:token/portraits-ia"';
+ server=once(server,marker,'require("./portraitChoices.cjs")({app,prisma,adminOnly,portalAccess,allowed:lp28PortraitAllowed});\n'+marker);
  }
  return [app,server];
 }
