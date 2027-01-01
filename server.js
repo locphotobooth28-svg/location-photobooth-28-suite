@@ -2462,6 +2462,7 @@ app.delete("/api/material-unavailabilities/:id", adminOnly, async (req, res) => 
   });
 });
 
+require("./services/expenses")(app, prisma, adminOnly);
 app.get("/api/consumables", adminOnly, async (req, res) => {
   await ensureCatalog(prisma);
   const consumables = await prisma.consumable.findMany({
