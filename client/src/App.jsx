@@ -1,3 +1,4 @@
+import Expenses from "./Expenses.jsx";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import CameraSettingsPage from "./CameraSettingsPage.jsx";
@@ -3151,6 +3152,7 @@ async function loadUnavailabilities(materialId){
       </div>
 
 
+      <Expenses/>
       <h3>🔧 Indisponibilités matériel</h3>
 
       <div className="panel">
